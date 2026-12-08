@@ -41,6 +41,7 @@ describe('HeaderComponent', () => {
     render(<HeaderComponent {...mockProps} />)
     
     const activeTab = screen.getByText('Sublimations')
-    expect(activeTab.closest('a')).toHaveAttribute('aria-current', 'page')
+    // Carbon renders isCurrentPage as aria-current="true"
+    expect(activeTab.closest('a')).toHaveAttribute('aria-current', 'true')
   })
 })
