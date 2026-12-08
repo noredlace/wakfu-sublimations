@@ -22,7 +22,7 @@ describe('Socket Filtering Logic', () => {
   };
 
   // Recreate the filtering logic for testing
-  const filterSublimationsBySocket = (sublimations: any[], socketOrder: string[]) => {
+  const filterSublimationsBySocket = <T extends { Socket1: string; Socket2: string; Socket3: string }>(sublimations: T[], socketOrder: string[]) => {
     const activeFilters = socketOrder.filter(filter => filter !== '');
     
     // Require at least 3 socket filters to be filled for socket filtering to work
