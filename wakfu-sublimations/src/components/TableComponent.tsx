@@ -113,7 +113,7 @@ const SocketOrderFilter = ({
             display: 'flex', 
             alignItems: 'center', 
             gap: '8px',
-            color: '#0f62fe',
+            color: 'var(--cds-link-primary)',
             textDecoration: 'none',
             fontSize: '0.875rem'
           }}

@@ -20,7 +20,7 @@ describe('TableComponent', () => {
       expect(screen.getByText('Sublimations')).toBeInTheDocument()
       expect(screen.getByText('Test Sublimation 1')).toBeInTheDocument()
       expect(screen.getByText('Test Sublimation 2')).toBeInTheDocument()
-      expect(screen.getByText('Yellow Wild Sublimation')).toBeInTheDocument()
+      expect(screen.getByText('Test Sublimation 3')).toBeInTheDocument()
     })
 
     it('renders socket filter controls', () => {
@@ -67,7 +67,7 @@ describe('TableComponent', () => {
       
       expect(screen.getByText('Test Sublimation 1')).toBeInTheDocument()
       expect(screen.queryByText('Test Sublimation 2')).not.toBeInTheDocument()
-      expect(screen.queryByText('Yellow Wild Sublimation')).not.toBeInTheDocument()
+      expect(screen.queryByText('Test Sublimation 3')).not.toBeInTheDocument()
     })
 
     it('filters sublimations by socket pattern', async () => {
@@ -117,7 +117,7 @@ describe('TableComponent', () => {
       
       expect(screen.getByText('Test Sublimation 1')).toBeInTheDocument()
       expect(screen.getByText('Test Sublimation 2')).toBeInTheDocument()
-      expect(screen.getByText('Yellow Wild Sublimation')).toBeInTheDocument()
+      expect(screen.getByText('Test Sublimation 3')).toBeInTheDocument()
     })
   })
 
@@ -127,7 +127,7 @@ describe('TableComponent', () => {
       
       expect(screen.getByText('Test Sublimation 1')).toBeInTheDocument()
       expect(screen.getByText('Test Sublimation 2')).toBeInTheDocument()
-      expect(screen.getByText('Yellow Wild Sublimation')).toBeInTheDocument()
+      expect(screen.getByText('Test Sublimation 3')).toBeInTheDocument()
     })
 
     it('shows all results when less than 3 socket filters are set', async () => {
@@ -142,7 +142,7 @@ describe('TableComponent', () => {
       // Should still show all results
       expect(screen.getByText('Test Sublimation 1')).toBeInTheDocument()
       expect(screen.getByText('Test Sublimation 2')).toBeInTheDocument()
-      expect(screen.getByText('Yellow Wild Sublimation')).toBeInTheDocument()
+      expect(screen.getByText('Test Sublimation 3')).toBeInTheDocument()
     })
 
     it('filters by exact 3-socket pattern', async () => {
@@ -158,7 +158,7 @@ describe('TableComponent', () => {
       // Should show only Test Sublimation 1 (RBG)
       expect(screen.getByText('Test Sublimation 1')).toBeInTheDocument()
       expect(screen.queryByText('Test Sublimation 2')).not.toBeInTheDocument()
-      expect(screen.queryByText('Yellow Wild Sublimation')).not.toBeInTheDocument()
+      expect(screen.queryByText('Test Sublimation 3')).not.toBeInTheDocument()
     })
 
     it('filters by 4-socket pattern using sliding window', async () => {
@@ -176,24 +176,57 @@ describe('TableComponent', () => {
       // Since our test data doesn't have RRB or RBB patterns, no results should show
       expect(screen.queryByText('Test Sublimation 1')).not.toBeInTheDocument()
       expect(screen.queryByText('Test Sublimation 2')).not.toBeInTheDocument()
-      expect(screen.queryByText('Yellow Wild Sublimation')).not.toBeInTheDocument()
+      expect(screen.queryByText('Test Sublimation 3')).not.toBeInTheDocument()
     })
 
-    // TODO: expected Yellow (wild) / sliding-window behavior is undecided; this test disagrees with the app's current logic
-    it.skip('handles yellow wild card sockets', async () => {
+    // Rules: sockets match in sequence; a Yellow (wild) socket on the equipment (filter) matches any color.
+    // Sublimations themselves only have R, B or G sockets.
+    // Mock data: Test Sublimation 1 = RBG, Test Sublimation 2 = GRB, Test Sublimation 3 = BRB
+    it('handles yellow wild card sockets', async () => {
       const user = userEvent.setup()
       render(<TableComponent activeTab="regular" />)
       
-      // Set 3 socket filters: Y, R, B (Y is wild)
+      // Filter Y R B: Y can be any color, so GRB and BRB fit, RBG does not
       const socketSelects = screen.getAllByRole('combobox')
       await user.selectOptions(socketSelects[0], 'Y')
       await user.selectOptions(socketSelects[1], 'R')
       await user.selectOptions(socketSelects[2], 'B')
       
-      // Should show Yellow Wild Sublimation (YRB)
+      expect(screen.queryByText('Test Sublimation 1')).not.toBeInTheDocument()
+      expect(screen.getByText('Test Sublimation 2')).toBeInTheDocument()
+      expect(screen.getByText('Test Sublimation 3')).toBeInTheDocument()
+    })
+
+    it('matches ?RB sublimations on YRYB equipment', async () => {
+      const user = userEvent.setup()
+      render(<TableComponent activeTab="regular" />)
+      
+      // YRYB covers the windows YRY and RYB: GRB and BRB fit YRY, RBG fits neither
+      const socketSelects = screen.getAllByRole('combobox')
+      await user.selectOptions(socketSelects[0], 'Y')
+      await user.selectOptions(socketSelects[1], 'R')
+      await user.selectOptions(socketSelects[2], 'Y')
+      await user.selectOptions(socketSelects[3], 'B')
+      
+      expect(screen.getByText('Test Sublimation 3')).toBeInTheDocument()
+      expect(screen.getByText('Test Sublimation 2')).toBeInTheDocument()
+      expect(screen.queryByText('Test Sublimation 1')).not.toBeInTheDocument()
+    })
+
+    it('does not match ?RB sublimations on YRGB equipment', async () => {
+      const user = userEvent.setup()
+      render(<TableComponent activeTab="regular" />)
+      
+      // YRGB covers the windows YRG and RGB: B is not in sequence after R, so GRB and BRB do not fit
+      const socketSelects = screen.getAllByRole('combobox')
+      await user.selectOptions(socketSelects[0], 'Y')
+      await user.selectOptions(socketSelects[1], 'R')
+      await user.selectOptions(socketSelects[2], 'G')
+      await user.selectOptions(socketSelects[3], 'B')
+      
+      expect(screen.queryByText('Test Sublimation 3')).not.toBeInTheDocument()
       expect(screen.queryByText('Test Sublimation 1')).not.toBeInTheDocument()
       expect(screen.queryByText('Test Sublimation 2')).not.toBeInTheDocument()
-      expect(screen.getByText('Yellow Wild Sublimation')).toBeInTheDocument()
     })
 
     it('resets socket filters when reset button is clicked', async () => {
@@ -217,7 +250,7 @@ describe('TableComponent', () => {
       // Should show all results again
       expect(screen.getByText('Test Sublimation 1')).toBeInTheDocument()
       expect(screen.getByText('Test Sublimation 2')).toBeInTheDocument()
-      expect(screen.getByText('Yellow Wild Sublimation')).toBeInTheDocument()
+      expect(screen.getByText('Test Sublimation 3')).toBeInTheDocument()
     })
   })
 
@@ -274,7 +307,7 @@ describe('TableComponent', () => {
       // Should only show Test Sublimation 1 (matches both search and socket pattern)
       expect(screen.getByText('Test Sublimation 1')).toBeInTheDocument()
       expect(screen.queryByText('Test Sublimation 2')).not.toBeInTheDocument()
-      expect(screen.queryByText('Yellow Wild Sublimation')).not.toBeInTheDocument()
+      expect(screen.queryByText('Test Sublimation 3')).not.toBeInTheDocument()
     })
   })
 

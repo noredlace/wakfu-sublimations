@@ -1,10 +1,18 @@
 <!doctype html>
-<html lang="en">
+<html lang="en" class="cds--g100">
   <head>
     <meta charset="UTF-8" />
     <link rel="icon" type="image/svg+xml" href="/vite.svg" />
     <meta name="viewport" content="width=device-width, initial-scale=1.0" />
     <title>Wakfu Sublimations</title>
+    <script>
+      // Apply the saved light/dark choice before first paint (see src/theme.ts)
+      try {
+        if (localStorage.getItem('wakfu-sublimations-theme') === 'light') {
+          document.documentElement.className = 'cds--white';
+        }
+      } catch (e) {}
+    </script>
   </head>
   <body>
     <div id="root"></div>
