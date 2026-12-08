@@ -13,8 +13,13 @@ on:
   release:
     types: [released]
   push:
+    branches: [ main ]  # merges to main rebuild and push :latest
     tags:
       - 'v*'
+
+concurrency:
+  group: docker-publish-${{ github.ref }}
+  cancel-in-progress: false
 
 env:
   REGISTRY: docker.io
