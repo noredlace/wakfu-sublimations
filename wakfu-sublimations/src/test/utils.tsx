@@ -30,17 +30,17 @@ export const mockSublimations = [
     Notes: "Another test note"
   },
   {
-    Name: "Yellow Wild Sublimation",
-    Socket1: "Y",
+    Name: "Test Sublimation 3",
+    Socket1: "B",
     Socket2: "R",
     Socket3: "B",
-    Tier1: "Yellow wild effect [+1]",
-    Tier2: "Yellow wild effect [+2]",
-    Tier3: "Yellow wild effect [+3]",
+    Tier1: "Third tier 1 effect [+1]",
+    Tier2: "Third tier 2 effect [+2]",
+    Tier3: "Third tier 3 effect [+3]",
     MaxLevel: "[6]",
-    ObtainedFrom: "Wild Source",
+    ObtainedFrom: "Third Source",
     SincePatch: "1.86",
-    Notes: "Wild card test"
+    Notes: "Third test note"
   }
 ]
 
@@ -53,7 +53,7 @@ export function renderWithProviders(ui: React.ReactElement) {
 export const testSocketPatterns = {
   redBlueGreen: ['R', 'B', 'G'],
   greenRedBlue: ['G', 'R', 'B'],
-  yellowRedBlue: ['Y', 'R', 'B'],
+  yellowRedBlue: ['Y', 'R', 'B'], // equipment pattern: Y (wild) matches any color
   redRedBlue: ['R', 'R', 'B'],
   redRedBlueBlue: ['R', 'R', 'B', 'B']
 }

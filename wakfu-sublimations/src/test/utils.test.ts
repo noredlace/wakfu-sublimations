@@ -19,12 +19,12 @@ describe('Test Utilities', () => {
       expect(firstSublimation.Notes).toBe('Test notes')
     })
 
-    it('contains sublimation with yellow wild socket', () => {
-      const yellowSublimation = mockSublimations[2]
-      expect(yellowSublimation.Name).toBe('Yellow Wild Sublimation')
-      expect(yellowSublimation.Socket1).toBe('Y')
-      expect(yellowSublimation.Socket2).toBe('R')
-      expect(yellowSublimation.Socket3).toBe('B')
+    it('only uses R, B or G sockets (sublimations never have Y)', () => {
+      for (const s of mockSublimations) {
+        for (const socket of [s.Socket1, s.Socket2, s.Socket3]) {
+          expect(['R', 'B', 'G']).toContain(socket)
+        }
+      }
     })
 
     it('has different socket patterns for testing', () => {
@@ -32,7 +32,7 @@ describe('Test Utilities', () => {
       expect(patterns).toEqual([
         ['R', 'B', 'G'],
         ['G', 'R', 'B'],
-        ['Y', 'R', 'B']
+        ['B', 'R', 'B']
       ])
     })
   })

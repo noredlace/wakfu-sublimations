@@ -80,11 +80,11 @@ describe('Socket Filtering Logic', () => {
       expect(checkSocketPattern(sublimationSockets, ['Y', 'Y', 'Y'])).toBe(true);
     });
 
-    // TODO: expected Yellow (wild) / sliding-window behavior is undecided; this test disagrees with the app's current logic
-    it.skip('handles partial matches correctly', () => {
+    it('handles partial matches correctly', () => {
       const sublimationSockets = ['R', 'B', 'G'];
       
-      expect(checkSocketPattern(sublimationSockets, ['R', 'B'])).toBe(false);
+      // Patterns shorter than 3 are never filtered on (see "less than 3 filters" below);
+      // a pattern longer than the sublimation can never fit
       expect(checkSocketPattern(sublimationSockets, ['R', 'B', 'G', 'R'])).toBe(false);
     });
   });
@@ -115,23 +115,20 @@ describe('Socket Filtering Logic', () => {
       expect(filtered).toHaveLength(0);
     });
 
-    // TODO: expected Yellow (wild) / sliding-window behavior is undecided; this test disagrees with the app's current logic
-    it.skip('handles yellow wild card in 3-socket pattern', () => {
+    it('handles yellow wild card in 3-socket pattern', () => {
+      // Y in the filter matches any color: YRB fits GRB and BRB, not RBG
       const socketOrder = ['Y', 'R', 'B', ''];
       const filtered = filterSublimationsBySocket(mockSublimations, socketOrder);
       
-      expect(filtered).toHaveLength(1);
-      expect(filtered[0].Name).toBe('Yellow Wild Sublimation');
+      expect(filtered.map(s => s.Name)).toEqual(['Test Sublimation 2', 'Test Sublimation 3']);
     });
 
-    // TODO: expected Yellow (wild) / sliding-window behavior is undecided; this test disagrees with the app's current logic
-    it.skip('handles yellow wild card in 4-socket pattern', () => {
+    it('handles yellow wild card in 4-socket pattern', () => {
       const socketOrder = ['Y', 'R', 'B', 'G'];
       const filtered = filterSublimationsBySocket(mockSublimations, socketOrder);
       
-      // Should match YRB (Yellow Wild Sublimation)
-      expect(filtered).toHaveLength(1);
-      expect(filtered[0].Name).toBe('Yellow Wild Sublimation');
+      // YRBG covers the windows YRB and RBG: RBG fits the second, GRB and BRB fit the first
+      expect(filtered.map(s => s.Name)).toEqual(['Test Sublimation 1', 'Test Sublimation 2', 'Test Sublimation 3']);
     });
 
     it('returns empty array when no matches found', () => {
@@ -177,38 +174,41 @@ describe('Socket Filtering Logic', () => {
       expect(filtered.map(s => s.Name)).not.toContain('GRB Sublimation');
     });
 
-    // TODO: expected Yellow (wild) / sliding-window behavior is undecided; this test disagrees with the app's current logic
-    it.skip('handles equipment with YRGB pattern', () => {
-      // Equipment has YRGB, looking for sublimations that fit YRG, YRB, or RGB
+    it('handles equipment with YRGB pattern', () => {
+      // Equipment has YRGB: sockets are sequential, so only the windows YRG and RGB count.
+      // A ?RB sublimation does NOT fit (B is not directly after R)
       const socketOrder = ['Y', 'R', 'G', 'B'];
       
       const testSublimations = [
-        {
-          Name: "YRG Sublimation",
-          Socket1: "Y",
-          Socket2: "R", 
-          Socket3: "G"
-        },
-        {
-          Name: "RGB Sublimation",
-          Socket1: "R",
-          Socket2: "G",
-          Socket3: "B"
-        },
-        {
-          Name: "YRB Sublimation", 
-          Socket1: "Y",
-          Socket2: "R",
-          Socket3: "B"
-        }
+        { Name: "GRG Sublimation", Socket1: "G", Socket2: "R", Socket3: "G" },
+        { Name: "RGB Sublimation", Socket1: "R", Socket2: "G", Socket3: "B" },
+        { Name: "GRB Sublimation", Socket1: "G", Socket2: "R", Socket3: "B" }
       ];
       
       const filtered = filterSublimationsBySocket(testSublimations, socketOrder);
       
-      //expect(filtered).toHaveLength(3);
-      expect(filtered.map(s => s.Name)).toContain('YRG Sublimation');
+      expect(filtered).toHaveLength(2);
+      expect(filtered.map(s => s.Name)).toContain('GRG Sublimation');
       expect(filtered.map(s => s.Name)).toContain('RGB Sublimation');
-      expect(filtered.map(s => s.Name)).toContain('YRB Sublimation');
+      expect(filtered.map(s => s.Name)).not.toContain('GRB Sublimation');
+    });
+
+    it('handles equipment with YRYB pattern', () => {
+      // YRYB covers the windows YRY and RYB, where each Y can be R, B or G
+      // (so YRYB means YRRB, YRBB or YRGB)
+      const socketOrder = ['Y', 'R', 'Y', 'B'];
+      
+      const testSublimations = [
+        { Name: "GRB Sublimation", Socket1: "G", Socket2: "R", Socket3: "B" },
+        { Name: "RGB Sublimation", Socket1: "R", Socket2: "G", Socket3: "B" },
+        { Name: "GBR Sublimation", Socket1: "G", Socket2: "B", Socket3: "R" }
+      ];
+      
+      const filtered = filterSublimationsBySocket(testSublimations, socketOrder);
+      
+      expect(filtered.map(s => s.Name)).toContain('GRB Sublimation');
+      expect(filtered.map(s => s.Name)).toContain('RGB Sublimation');
+      expect(filtered.map(s => s.Name)).not.toContain('GBR Sublimation');
     });
   });
 });
