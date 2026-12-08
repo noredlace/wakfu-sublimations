@@ -1,70 +1,40 @@
 @import '@carbon/styles/css/styles.css';
 
-/* Apply Carbon's dark theme (g100) */
-[data-carbon-theme="g100"] {
-  /* This will automatically apply all Carbon dark theme variables */
+/*
+ * Light/dark mode: the Carbon theme class on <html> (cds--g100 = dark,
+ * cds--white = light) sets the theme tokens, page background and text color
+ * for the whole page. It is set in index.html before first paint and kept in
+ * sync by src/theme.ts; <Theme> in App.tsx keeps React components on the same theme.
+ */
+
+/* Native controls, dropdown lists and scrollbars follow the theme */
+html.cds--g100 {
+  color-scheme: dark;
 }
 
-/* Ensure the entire page has dark background */
-html, body {
-  background-color: var(--cds-background) !important;
-  color: var(--cds-text-primary) !important;
+html.cds--white {
+  color-scheme: light;
+}
+
+html,
+body,
+#root {
   min-height: 100vh;
 }
 
-/* Ensure table containers have dark backgrounds */
+/* Keep the table and its toolbar on the page background instead of Carbon's layer color */
 .cds--data-table-container,
 .cds--table-container,
-.cds--data-table {
-  background-color: var(--cds-background) !important;
-}
-
-/* Ensure empty table states have dark backgrounds */
-.cds--data-table tbody:empty::after {
-  background-color: var(--cds-background) !important;
-  color: var(--cds-text-primary) !important;
-}
-
-/* Ensure all possible table and content areas have dark backgrounds */
-.cds--content,
-.cds--grid,
-.cds--row,
-.cds--col,
+.cds--data-table,
 .cds--table-toolbar,
 .cds--table-toolbar-content,
 .cds--table-toolbar-search,
 .cds--search,
 .cds--search-input {
-  background-color: var(--cds-background) !important;
-  color: var(--cds-text-primary) !important;
+  background-color: var(--cds-background);
 }
 
-/* Ensure the main content area has dark background */
-main,
-#root,
-#root > div {
-  background-color: var(--cds-background) !important;
-  color: var(--cds-text-primary) !important;
-  min-height: 100vh;
-}
-
-/* Target any remaining white backgrounds */
-* {
-  background-color: var(--cds-background) !important;
-}
-
-/* But allow Carbon components to use their own backgrounds */
-.cds--data-table,
-.cds--data-table thead,
-.cds--data-table tbody,
-.cds--data-table tr,
-.cds--data-table td,
-.cds--data-table th,
-.cds--select,
-.cds--select-input,
-.cds--btn,
-.cds--header,
-.cds--list-box__menu,
-.cds--list-box__menu-item {
-  background-color: inherit !important;
+.cds--data-table tbody:empty::after {
+  background-color: var(--cds-background);
+  color: var(--cds-text-primary);
 }
