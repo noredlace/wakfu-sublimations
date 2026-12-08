@@ -1,5 +1,5 @@
 # Stage 1: Build the React application
-FROM node:22-alpine as builder
+FROM node:22-alpine AS builder
 WORKDIR /app
 
 # Copy package files
@@ -15,7 +15,10 @@ COPY . .
 RUN npm run build
 
 # Stage 2: Serve with nginx
-FROM nginx:stable
+FROM nginx:stable-alpine
+
+# Pull in OS security patches that are newer than the base image
+RUN apk upgrade --no-cache
 
 # Copy built application from builder stage
 COPY --from=builder /app/dist /usr/share/nginx/html
